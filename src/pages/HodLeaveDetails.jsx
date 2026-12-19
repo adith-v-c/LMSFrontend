@@ -58,13 +58,17 @@ const HodLeaveDetails = ({ hod, navigate }) => {
               </tr>
             </thead>
             <tbody>
-              {leaveHistory.map((leave, index) => (
-                <tr key={leave.id} style={{ borderBottom: '1px solid var(--color-border)', background: index % 2 === 0 ? 'white' : 'var(--color-background)' }}>
+              {leaveHistory.length === 0 ? (
+                <tr>
+                  <td colSpan="4" style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-text-muted)' }}>No leave history found for this HOD.</td>
+                </tr>
+              ) : leaveHistory.map((leave, index) => (
+                <tr key={leave.id || index} style={{ borderBottom: '1px solid var(--color-border)', background: index % 2 === 0 ? 'white' : 'var(--color-background)' }}>
                   <td style={{ padding: '1rem', fontWeight: 500, color: 'var(--color-text-main)' }}>{leave.type}</td>
-                  <td style={{ padding: '1rem', color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>{leave.from} <span style={{margin:'0 0.25rem'}}>→</span> {leave.to}</td>
+                  <td style={{ padding: '1rem', color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>{leave.fromDate || leave.from} <span style={{margin:'0 0.25rem'}}>→</span> {leave.toDate || leave.to}</td>
                   <td style={{ padding: '1rem', color: 'var(--color-text-main)', fontWeight: 600 }}>{leave.days} d</td>
                   <td style={{ padding: '1rem' }}>
-                    <span className="badge badge-success">{leave.status}</span>
+                    <span className={`badge ${leave.status === 'Approved' ? 'badge-success' : leave.status === 'Rejected' ? 'badge-danger' : 'badge-warning'}`}>{leave.status || 'Pending'}</span>
                   </td>
                 </tr>
               ))}

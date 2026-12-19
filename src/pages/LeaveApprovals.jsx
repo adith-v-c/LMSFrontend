@@ -2,6 +2,24 @@ import React, { useState } from 'react';
 
 const LeaveApprovals = ({ pendingRequests = [], allRequests = [], user, users = [], onUpdateStatus, onHodSelect }) => {
   const [expandedId, setExpandedId] = useState(null);
+  const [updatingId, setUpdatingId] = useState(null);
+
+  const getApplicantRemaining = (req) => {
+    const approved = allRequests
+      .filter(r => r.userid === req.userid && r.role?.toLowerCase() === req.role?.toLowerCase() && r.status === 'Approved')
+      .reduce((sum, r) => sum + r.days, 0);
+    return Math.max(0, 20 - approved);
+  };
+
+  const handleStatusChange = async (id, status) => {
+    if (!onUpdateStatus || updatingId) return;
+    setUpdatingId(id);
+    try {
+      await onUpdateStatus(id, status);
+    } finally {
+      setUpdatingId(null);
+    }
+  };
 
   // Derive metrics dynamically linking straight against Approved array items
   let staffStudents = [];
@@ -42,14 +60,17 @@ const LeaveApprovals = ({ pendingRequests = [], allRequests = [], user, users = 
   if (user?.role === 'principal') {
     const hods = users.filter(u => u.role === 'hod');
     for (const hod of hods) {
-        const approvedLeaves = allRequests.filter(req => req.userid === hod.userid && req.role?.toLowerCase() === 'hod' && req.status === 'Approved');
+        const hodLeaves = allRequests.filter(req => req.userid === hod.userid && req.role?.toLowerCase() === 'hod');
+        const approvedLeaves = hodLeaves.filter(req => req.status === 'Approved');
         const calculatedTaken = approvedLeaves.reduce((sum, req) => sum + req.days, 0);
         principalHods.push({
           id: `h_${hod.userid}`,
+          userid: hod.userid,
           name: hod.name,
           dept: hod.dept,
           taken: calculatedTaken,
-          remaining: 20 - calculatedTaken
+          remaining: 20 - calculatedTaken,
+          history: hodLeaves
         });
     }
   }
@@ -90,7 +111,7 @@ const LeaveApprovals = ({ pendingRequests = [], allRequests = [], user, users = 
                     <p style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>{req.dept} &bull; {req.days} days</p>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <p style={{ fontSize: '0.85rem', color: 'var(--color-primary-600)', fontWeight: 500 }}>Balance: {req.available} days</p>
+                    <p style={{ fontSize: '0.85rem', color: 'var(--color-primary-600)', fontWeight: 500 }}>Balance: {getApplicantRemaining(req)} days</p>
                     <span style={{ color: 'var(--color-primary-500)', fontSize: '0.85rem', fontWeight: 600 }}>
                       {expandedId === req.id ? 'Hide details ▲' : 'Review details ▼'}
                     </span>
@@ -113,11 +134,21 @@ const LeaveApprovals = ({ pendingRequests = [], allRequests = [], user, users = 
                     </div>
                     
                     <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
-                      <button className="btn btn-outline" style={{ borderColor: 'var(--color-danger)', color: 'var(--color-danger)' }} onClick={() => onUpdateStatus && onUpdateStatus(req.id, 'Rejected')}>
-                        Reject Request
+                      <button
+                        disabled={updatingId === req.id}
+                        className="btn btn-outline"
+                        style={{ borderColor: 'var(--color-danger)', color: 'var(--color-danger)' }}
+                        onClick={() => handleStatusChange(req.id, 'Rejected')}
+                      >
+                        {updatingId === req.id ? 'Updating...' : 'Reject Request'}
                       </button>
-                      <button className="btn btn-primary" style={{ background: 'var(--color-success)', boxShadow: '0 4px 6px rgba(16, 185, 129, 0.25)' }} onClick={() => onUpdateStatus && onUpdateStatus(req.id, 'Approved')}>
-                        Approve Leave
+                      <button
+                        disabled={updatingId === req.id}
+                        className="btn btn-primary"
+                        style={{ background: 'var(--color-success)', boxShadow: '0 4px 6px rgba(16, 185, 129, 0.25)' }}
+                        onClick={() => handleStatusChange(req.id, 'Approved')}
+                      >
+                        {updatingId === req.id ? 'Updating...' : 'Approve Leave'}
                       </button>
                     </div>
                   </div>
@@ -218,13 +249,15 @@ const LeaveApprovals = ({ pendingRequests = [], allRequests = [], user, users = 
           <h2 style={{ marginBottom: '1.5rem', fontSize: '1.25rem', borderBottom: '1px solid var(--color-border)', paddingBottom: '0.75rem' }}>Global Department HODs Oversight</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
             {principalHods.map(hod => (
-              <div 
+              <button 
+                type="button"
                 key={hod.id} 
+                onClick={() => onHodSelect && onHodSelect(hod)}
                 className="glass-panel" 
-                style={{ display: 'block', width: '100%', textAlign: 'left', padding: '1.5rem', borderTop: '4px solid #8b5cf6', background: 'white', borderLeft: '1px solid var(--color-border)', borderRight: '1px solid var(--color-border)', borderBottom: '1px solid var(--color-border)' }}
+                style={{ display: 'block', width: '100%', textAlign: 'left', padding: '1.5rem', borderTop: '4px solid #8b5cf6', background: 'white', borderLeft: '1px solid var(--color-border)', borderRight: '1px solid var(--color-border)', borderBottom: '1px solid var(--color-border)', cursor: 'pointer' }}
               >
                 <h3 style={{ marginBottom: '0.25rem', fontSize: '1.1rem', color: 'var(--color-text-main)' }}>{hod.name}</h3>
-                <p style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', marginBottom: '1.5rem' }}>Department Chief</p>
+                <p style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', marginBottom: '1.5rem' }}>{hod.dept} Department Chief</p>
                 
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--color-border)', paddingTop: '1rem' }}>
                   <div style={{ textAlign: 'center' }}>
@@ -236,7 +269,7 @@ const LeaveApprovals = ({ pendingRequests = [], allRequests = [], user, users = 
                     <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Remaining</div>
                   </div>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>

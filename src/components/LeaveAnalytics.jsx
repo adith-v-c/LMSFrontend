@@ -11,7 +11,7 @@ const LeaveAnalytics = ({ user, allRequests }) => {
      targetedRequests = allRequests.filter(req => req.status === 'Approved');
   } else {
      titleContext = 'Personal Leave Usage by Type';
-     targetedRequests = allRequests.filter(r => (r.name === user?.name || r.userid === user?.userid) && r.role?.toLowerCase() === user?.role?.toLowerCase() && r.status === 'Approved');
+     targetedRequests = allRequests.filter(r => (r.userid ? r.userid === user?.userid : r.name === user?.name) && r.role?.toLowerCase() === user?.role?.toLowerCase() && r.status === 'Approved');
   }
 
   // Aggregate dynamically across distinct leave types

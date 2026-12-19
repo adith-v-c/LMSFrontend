@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import api from '../api';
 
 const ManageUsers = ({ user, users, onUsersChanged, navigate }) => {
-  const [formData, setFormData] = useState({ name: '', userid: '', dept: user.role === 'principal' ? '' : user.dept, password: 'password123' });
+  const [formData, setFormData] = useState({ name: '', userid: '', dept: user?.role === 'principal' ? '' : (user?.dept || ''), password: 'password123' });
 
   let targetRole = '';
   let formTitle = '';
@@ -35,15 +35,15 @@ const ManageUsers = ({ user, users, onUsersChanged, navigate }) => {
 
   const handleCreate = async (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.userid || !formData.password || (!formData.dept && targetRole === 'hod')) {
+    if (!formData.name.trim() || !formData.userid.trim() || !formData.password || !formData.dept) {
       alert('Please fill in all required fields!');
       return;
     }
 
     const payload = {
       role: targetRole,
-      name: formData.name,
-      userid: formData.userid,
+      name: formData.name.trim(),
+      userid: formData.userid.trim(),
       dept: formData.dept,
       password: formData.password,
       assignedStaff: targetRole === 'student' ? user.userid : null,
@@ -56,13 +56,13 @@ const ManageUsers = ({ user, users, onUsersChanged, navigate }) => {
         body: JSON.stringify(payload)
       });
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
         await onUsersChanged();
         setFormData({ name: '', userid: '', dept: user.role === 'principal' ? '' : user.dept, password: 'password123' });
       } else {
         alert(data.message || 'Failed to create user.');
       }
-    } catch (err) {
+    } catch {
       alert('Server unreachable. Is the backend running?');
     }
   };
@@ -70,9 +70,14 @@ const ManageUsers = ({ user, users, onUsersChanged, navigate }) => {
   const handleDelete = async (idTarget) => {
     if (confirm('Delete this user? This action cannot be undone.')) {
       try {
-        await api(`/api/users/${targetRole}/${idTarget}`, { method: 'DELETE' });
+        const res = await api(`/api/users/${targetRole}/${idTarget}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          alert(data.message || 'Failed to delete user.');
+          return;
+        }
         await onUsersChanged();
-      } catch (err) {
+      } catch {
         alert('Server unreachable. Is the backend running?');
       }
     }
@@ -140,7 +145,7 @@ const ManageUsers = ({ user, users, onUsersChanged, navigate }) => {
                 </tr>
               ) : (
                 subordinates.map((sub, idx) => (
-                  <tr key={idx} style={{ borderBottom: '1px solid var(--color-border)', background: idx % 2 === 0 ? 'white' : 'var(--color-primary-50)' }}>
+                  <tr key={sub.userid || idx} style={{ borderBottom: '1px solid var(--color-border)', background: idx % 2 === 0 ? 'white' : 'var(--color-primary-50)' }}>
                     <td style={{ padding: '1rem', textTransform: 'capitalize', fontWeight: '500' }}>{sub.role}</td>
                     <td style={{ padding: '1rem' }}>{sub.name}</td>
                     <td style={{ padding: '1rem', fontFamily: 'monospace' }}>{sub.userid}</td>

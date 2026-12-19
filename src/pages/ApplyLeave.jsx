@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api';
 
-const ApplyLeave = ({ navigate, user, onRequestSubmitted }) => {
+const ApplyLeave = ({ navigate, user, allRequests = [], onRequestSubmitted }) => {
   const [formData, setFormData] = useState({
     type: 'Medical',
     fromDate: '',
@@ -10,9 +10,16 @@ const ApplyLeave = ({ navigate, user, onRequestSubmitted }) => {
   });
   
   const [days, setDays] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Calculate today's date strictly for the 'min' attribute
-  const today = new Date().toISOString().split('T')[0];
+  // Calculate today's local date strictly for the 'min' attribute
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+  const approvedDays = allRequests
+    .filter(r => (r.userid ? r.userid === user?.userid : r.name === user?.name) && r.role?.toLowerCase() === user?.role?.toLowerCase() && r.status === 'Approved')
+    .reduce((sum, r) => sum + r.days, 0);
+  const remainingBalance = Math.max(0, 20 - approvedDays);
 
   useEffect(() => {
     if (formData.fromDate && formData.toDate) {
@@ -21,8 +28,8 @@ const ApplyLeave = ({ navigate, user, onRequestSubmitted }) => {
       
       // Enforce valid date boundaries logic
       if (end >= start) {
-        const diffTime = Math.abs(end - start);
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; // inclusive boundary
+        const diffTime = end - start;
+        const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24)) + 1; // inclusive boundary
         setDays(diffDays);
       } else {
         setDays(0);
@@ -38,36 +45,42 @@ const ApplyLeave = ({ navigate, user, onRequestSubmitted }) => {
       alert("Invalid date range. End date must be on or after start date.");
       return;
     }
+    if (days > remainingBalance) {
+      alert(`Requested ${days} day(s) exceeds your remaining leave balance (${remainingBalance} days).`);
+      return;
+    }
     
     const newReq = {
-      id: Date.now(),
       name: user.name,
       userid: user.userid,
       role: user.role === 'hod' ? 'HOD' : user.role === 'staff' ? 'Staff' : 'Student',
       dept: user.dept || 'General',
       type: formData.type,
       days: days,
-      available: 20, // Simplified limit fallback
+      available: remainingBalance,
       fromDate: formData.fromDate,
       toDate: formData.toDate,
       reason: formData.reason
     };
     
+    setIsSubmitting(true);
     try {
       const res = await api('/api/requests', {
         method: 'POST',
         body: JSON.stringify(newReq)
       });
       const data = await res.json();
-      if (data.success) {
-        if (onRequestSubmitted) onRequestSubmitted();
+      if (res.ok && data.success) {
+        if (onRequestSubmitted) await onRequestSubmitted();
         alert('Leave applied successfully and routed to your Department Approvals!');
         navigate('/');
       } else {
-        alert('Failed to submit leave request.');
+        alert(data.message || 'Failed to submit leave request.');
       }
-    } catch (err) {
+    } catch {
       alert('Server unreachable. Is the backend running?');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -154,9 +167,12 @@ const ApplyLeave = ({ navigate, user, onRequestSubmitted }) => {
             ></textarea>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1rem', borderTop: '1px solid var(--color-border)', paddingTop: '1.5rem' }}>
-            <button type="submit" className="btn btn-primary" disabled={days <= 0} style={{ padding: '0.75rem 2rem', fontSize: '1.05rem', boxShadow: '0 4px 6px rgba(79, 70, 229, 0.2)' }}>
-              Submit Request ➔
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', marginTop: '1rem', borderTop: '1px solid var(--color-border)', paddingTop: '1.5rem' }}>
+            <span style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)' }}>
+              Remaining Balance: <strong style={{ color: 'var(--color-success)' }}>{remainingBalance} Days</strong>
+            </span>
+            <button type="submit" className="btn btn-primary" disabled={days <= 0 || isSubmitting} style={{ padding: '0.75rem 2rem', fontSize: '1.05rem', boxShadow: '0 4px 6px rgba(79, 70, 229, 0.2)' }}>
+              {isSubmitting ? 'Submitting...' : 'Submit Request ➔'}
             </button>
           </div>
         </form>

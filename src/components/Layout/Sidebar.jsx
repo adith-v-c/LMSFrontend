@@ -19,6 +19,9 @@ const Sidebar = ({ user, navigate, isOpen, setIsOpen }) => {
     if (navigate) {
       navigate(link);
     }
+    if (setIsOpen) {
+      setIsOpen(false);
+    }
   };
 
   return (

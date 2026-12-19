@@ -8,9 +8,40 @@ const roles = [
   { id: 'student', title: 'Student', icon: '🎓' }
 ];
 
+const DEMO_CREDENTIALS = {
+  principal: {
+    label: 'Principal (Admin)',
+    name: 'Principal',
+    password: 'admin',
+    summary: 'Name: Principal | Password: admin'
+  },
+  hod: {
+    label: 'HOD (CSE)',
+    userid: 'HOD001',
+    dept: 'CSE',
+    password: 'demo123',
+    summary: 'ID: HOD001 | Dept: CSE | Password: demo123'
+  },
+  staff: {
+    label: 'Staff (CSE)',
+    userid: 'STF001',
+    dept: 'CSE',
+    password: 'demo123',
+    summary: 'ID: STF001 | Dept: CSE | Password: demo123'
+  },
+  student: {
+    label: 'Student (CSE)',
+    userid: 'STU001',
+    dept: 'CSE',
+    password: 'demo123',
+    summary: 'ID: STU001 | Dept: CSE | Password: demo123'
+  }
+};
+
 const Login = ({ onLogin, onChangePassword }) => {
   const [selectedRole, setSelectedRole] = useState(null);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   // Form State
@@ -30,28 +61,46 @@ const Login = ({ onLogin, onChangePassword }) => {
     setFormData({ name: '', userid: '', dept: '', password: '', newPassword: '' });
   };
 
+  const handleFillDemo = () => {
+    const demo = DEMO_CREDENTIALS[selectedRole];
+    if (!demo) return;
+    setErrorMsg('');
+    setFormData({
+      name: demo.name || '',
+      userid: demo.userid || '',
+      dept: demo.dept || '',
+      password: demo.password || '',
+      newPassword: ''
+    });
+  };
+
   const handleInputChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
-    
-    if (isChangingPassword) {
-      const result = onChangePassword(selectedRole, formData);
-      if (result.success) {
-        setIsChangingPassword(false);
-        setFormData({ ...formData, password: '', newPassword: '' });
-        alert('Password changed successfully! Please login securely with your new password.');
+    setIsSubmitting(true);
+
+    try {
+      if (isChangingPassword) {
+        const result = await onChangePassword(selectedRole, formData);
+        if (result?.success) {
+          setIsChangingPassword(false);
+          setFormData({ ...formData, password: '', newPassword: '' });
+          alert('Password changed successfully! Please login securely with your new password.');
+        } else {
+          setErrorMsg(result?.message || 'Failed to change password');
+        }
       } else {
-        setErrorMsg(result.message || 'Failed to change password');
+        const result = await onLogin(selectedRole, formData);
+        if (result && !result.success) {
+          setErrorMsg(result.message || 'Invalid credentials');
+        }
       }
-    } else {
-      const result = onLogin(selectedRole, formData);
-      if (result && !result.success) {
-        setErrorMsg(result.message || 'Invalid credentials');
-      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -75,6 +124,19 @@ const Login = ({ onLogin, onChangePassword }) => {
                 <span className={styles.roleTitle}>{role.title}</span>
               </button>
             ))}
+          </div>
+
+          <div style={{ marginTop: '1.75rem', padding: '1rem', background: 'var(--color-surface, #f8fafc)', border: '1px solid var(--color-border, #e2e8f0)', borderRadius: 'var(--radius-md)', textAlign: 'left', fontSize: '0.82rem' }}>
+            <div style={{ fontWeight: 700, color: 'var(--color-primary-700, #4338ca)', marginBottom: '0.5rem' }}>
+              Demo Credentials (All Views)
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', color: 'var(--color-text-muted, #475569)' }}>
+              {roles.map(r => (
+                <div key={r.id}>
+                  <strong>{r.title}:</strong> {DEMO_CREDENTIALS[r.id].summary}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -188,9 +250,25 @@ const Login = ({ onLogin, onChangePassword }) => {
             </div>
           )}
 
-          <button type="submit" className={`btn btn-primary ${styles.submitBtn}`}>
-            {isChangingPassword ? 'Update Password' : 'Proceed securely'}
+          <button type="submit" disabled={isSubmitting} className={`btn btn-primary ${styles.submitBtn}`}>
+            {isSubmitting ? 'Please wait...' : (isChangingPassword ? 'Update Password' : 'Proceed securely')}
           </button>
+
+          {!isChangingPassword && DEMO_CREDENTIALS[selectedRole] && (
+            <div style={{ marginTop: '0.75rem', padding: '0.75rem', background: 'var(--color-surface, #f8fafc)', border: '1px dashed var(--color-border, #cbd5e1)', borderRadius: 'var(--radius-md)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '0.78rem', color: 'var(--color-text-muted, #475569)' }}>
+                Demo: {DEMO_CREDENTIALS[selectedRole].summary}
+              </span>
+              <button
+                type="button"
+                onClick={handleFillDemo}
+                className="btn btn-outline"
+                style={{ padding: '0.25rem 0.65rem', fontSize: '0.78rem' }}
+              >
+                Fill Demo
+              </button>
+            </div>
+          )}
           
           {selectedRole !== 'principal' && (
             <div style={{ textAlign: 'center', marginTop: '1rem' }}>

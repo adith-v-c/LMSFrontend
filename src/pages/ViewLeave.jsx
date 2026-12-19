@@ -3,7 +3,7 @@ import React from 'react';
 const ViewLeave = ({ user, navigate, pendingRequests }) => {
   // Intersect active frontend mutations into the historical array securely 
   const userPendingLeaves = pendingRequests
-    .filter(req => (req.name === user?.name || req.userid === user?.userid) && req.role?.toLowerCase() === user?.role?.toLowerCase())
+    .filter(req => (req.userid ? req.userid === user?.userid : req.name === user?.name) && req.role?.toLowerCase() === user?.role?.toLowerCase())
     .map(req => ({ ...req, status: req.status || 'Pending' }));
 
   // Dynamically sort array using standard Date chronologies, demanding standard latest-first (descending) priority maps
@@ -18,7 +18,7 @@ const ViewLeave = ({ user, navigate, pendingRequests }) => {
         onClick={() => navigate('/')}
         style={{ marginBottom: '1.5rem', border: 'none', background: 'var(--color-surface)', boxShadow: 'var(--shadow-sm)' }}
       >
-        ← Back to Dashboard Dashboard
+        ← Back to Dashboard
       </button>
 
       <div className="card" style={{ maxWidth: '900px', margin: '0 auto', borderTop: '4px solid var(--color-primary-500)' }}>

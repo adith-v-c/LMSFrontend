@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import api from './api';
 import MainLayout from './components/Layout/MainLayout';
 import Login from './components/Auth/Login';
@@ -14,39 +14,72 @@ function App() {
   const [selectedHod, setSelectedHod] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(() => localStorage.getItem('isAuthenticated') === 'true');
   const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('user');
-    return saved ? JSON.parse(saved) : null;
+    try {
+      const saved = localStorage.getItem('user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      localStorage.removeItem('user');
+      localStorage.removeItem('isAuthenticated');
+      localStorage.removeItem('token');
+      return null;
+    }
   });
   const [users, setUsersState] = useState([]);
   const [pendingRequests, setPendingRequestsState] = useState([]);
 
-  // Load users and requests from backend on mount
-  useEffect(() => {
-    if (isAuthenticated) {
-      fetchUsers();
-      fetchRequests();
-    }
-  }, [isAuthenticated]);
+  const handleLogout = useCallback(() => {
+    setIsAuthenticated(false);
+    setUser(null);
+    setUsersState([]);
+    setPendingRequestsState([]);
+    localStorage.removeItem('isAuthenticated');
+    localStorage.removeItem('user');
+    localStorage.removeItem('token');
+  }, []);
 
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
       const res = await api('/api/users');
+      if (res.status === 401) {
+        handleLogout();
+        return;
+      }
       const data = await res.json();
-      setUsersState(data);
+      if (res.ok && Array.isArray(data)) {
+        setUsersState(data);
+      }
     } catch (err) {
       console.error('Failed to fetch users:', err);
     }
-  };
+  }, [handleLogout]);
 
-  const fetchRequests = async () => {
+  const fetchRequests = useCallback(async () => {
     try {
       const res = await api('/api/requests');
+      if (res.status === 401) {
+        handleLogout();
+        return;
+      }
       const data = await res.json();
-      setPendingRequestsState(data);
+      if (res.ok && Array.isArray(data)) {
+        setPendingRequestsState(data);
+      }
     } catch (err) {
       console.error('Failed to fetch requests:', err);
     }
-  };
+  }, [handleLogout]);
+
+  // Load users and requests from backend on mount
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let active = true;
+    (async () => {
+      if (active) {
+        await Promise.all([fetchUsers(), fetchRequests()]);
+      }
+    })();
+    return () => { active = false; };
+  }, [isAuthenticated, fetchUsers, fetchRequests]);
 
   const handleLogin = async (role, formData) => {
     try {
@@ -61,9 +94,12 @@ function App() {
         setCurrentPath('/');
         localStorage.setItem('isAuthenticated', 'true');
         localStorage.setItem('user', JSON.stringify(data.user));
+        if (data.token) {
+          localStorage.setItem('token', data.token);
+        }
       }
       return data;
-    } catch (err) {
+    } catch {
       return { success: false, message: 'Server unreachable. Is the backend running?' };
     }
   };
@@ -75,31 +111,28 @@ function App() {
         body: JSON.stringify({ role, userid: formData.userid, dept: formData.dept, oldPassword: formData.password, newPassword: formData.newPassword })
       });
       return await res.json();
-    } catch (err) {
+    } catch {
       return { success: false, message: 'Server unreachable.' };
     }
-  };
-
-  const handleLogout = () => {
-    setIsAuthenticated(false);
-    setUser(null);
-    setUsersState([]);
-    setPendingRequestsState([]);
-    localStorage.removeItem('isAuthenticated');
-    localStorage.removeItem('user');
   };
 
   const navigate = (path) => setCurrentPath(path);
 
   const handleUpdateStatus = async (reqId, newStatus) => {
     try {
-      await api(`/api/requests/${reqId}/status`, {
+      const res = await api(`/api/requests/${reqId}/status`, {
         method: 'PUT',
         body: JSON.stringify({ status: newStatus })
       });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        alert(data.message || 'Failed to update request status.');
+        return;
+      }
       await fetchRequests();
     } catch (err) {
       console.error('Failed to update status:', err);
+      alert('Server unreachable. Is the backend running?');
     }
   };
 
@@ -141,7 +174,7 @@ function App() {
     }
 
     if (currentPath === '/apply') {
-      return <ApplyLeave navigate={navigate} user={user} onRequestSubmitted={fetchRequests} />;
+      return <ApplyLeave navigate={navigate} user={user} allRequests={pendingRequests} onRequestSubmitted={fetchRequests} />;
     }
 
     if (currentPath === '/view-leave') {
@@ -152,16 +185,16 @@ function App() {
       return <ManageUsers user={user} users={users} onUsersChanged={fetchUsers} navigate={navigate} />;
     }
 
+    const isOwnRequest = (r) =>
+      (r.userid ? r.userid === user?.userid : r.name === user?.name) &&
+      r.role?.toLowerCase() === user?.role?.toLowerCase();
+
     const userPendingCount = pendingRequests.filter(r =>
-      (r.name === user?.name || r.userid === user?.userid) &&
-      r.role?.toLowerCase() === user?.role?.toLowerCase() &&
-      (!r.status || r.status === 'Pending')
+      isOwnRequest(r) && (!r.status || r.status === 'Pending')
     ).length;
 
     const personalApprovedLeaves = pendingRequests.filter(r =>
-      (r.name === user?.name || r.userid === user?.userid) &&
-      r.role?.toLowerCase() === user?.role?.toLowerCase() &&
-      r.status === 'Approved'
+      isOwnRequest(r) && r.status === 'Approved'
     );
     const personalTaken = personalApprovedLeaves.reduce((sum, req) => sum + req.days, 0);
     const personalRemaining = 20 - personalTaken;
@@ -238,7 +271,14 @@ function App() {
   };
 
   return (
-    <MainLayout user={user} navigate={navigate} notificationCount={user?.role === 'student' ? 0 : visiblePendingRequests.length}>
+    <MainLayout
+      user={user}
+      navigate={navigate}
+      notificationCount={user?.role === 'student' ? 0 : visiblePendingRequests.length}
+      onNotificationClick={() => {
+        if (user?.role !== 'student') navigate('/approvals');
+      }}
+    >
       {renderContent()}
     </MainLayout>
   );

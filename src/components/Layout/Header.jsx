@@ -1,7 +1,7 @@
 import React from 'react';
 import styles from './Header.module.css';
 
-const Header = ({ user, notificationCount, onMenuClick }) => {
+const Header = ({ user, notificationCount, onMenuClick, onNotificationClick }) => {
   const name = user?.name || 'Guest User';
   const role = user?.role ? user.role.charAt(0).toUpperCase() + user.role.slice(1) : 'Visitor';
   
@@ -23,7 +23,7 @@ const Header = ({ user, notificationCount, onMenuClick }) => {
       <div style={{ flex: 1 }}></div>
 
       <div className={styles.headerActions}>
-        <button className={styles.iconBtn}>
+        <button className={styles.iconBtn} onClick={onNotificationClick} title={user?.role !== 'student' ? 'View Pending Approvals' : 'Notifications'}>
           🔔
           {notificationCount > 0 && (
             <span className={styles.notificationBadge}>{notificationCount}</span>
