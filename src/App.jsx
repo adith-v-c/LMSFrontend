@@ -201,48 +201,27 @@ function App() {
 
     return (
       <>
-        <div className="card">
-          <h1 style={{ marginBottom: '1rem', color: 'var(--color-primary-700)' }}>
-            Welcome to LeaveFlow
-          </h1>
-          <p style={{ color: 'var(--color-text-muted)', marginBottom: '2rem' }}>
-            Logged in as: <span style={{ fontWeight: 700, textTransform: 'capitalize', color: 'var(--color-text-main)' }}>{user?.role}</span>. Manage your institutional metrics directly below.
-          </p>
-          <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-            {user?.role !== 'principal' && (
-              <>
-                <button className="btn btn-primary" onClick={() => navigate('/apply')}>Apply Leave</button>
-                <button className="btn btn-outline" onClick={() => navigate('/view-leave')}>View Leave</button>
-              </>
-            )}
-            <button className="btn btn-outline" style={{ borderColor: 'var(--color-danger)', color: 'var(--color-danger)' }} onClick={handleLogout}>Logout</button>
-            <span className="badge badge-success" style={{ marginLeft: 'auto' }}>System Online</span>
+        <section className="welcome-panel">
+          <div className="welcome-copy">
+            <span className="eyebrow">{user?.role === 'principal' ? 'INSTITUTION OVERVIEW' : 'YOUR LEAVE SPACE'}</span>
+            <h1>Good to see you, {user?.name?.split(' ')[0] || 'there'} <span>✦</span></h1>
+            <p>Here’s your leave snapshot. Everything you need to plan your time is in one place.</p>
+            <div className="welcome-actions">
+              {user?.role !== 'principal' && <>
+                <button className="btn btn-primary" onClick={() => navigate('/apply')}>＋ Apply for leave</button>
+                <button className="btn btn-light" onClick={() => navigate('/view-leave')}>View my requests <span aria-hidden="true">→</span></button>
+              </>}
+              {user?.role === 'principal' && <button className="btn btn-light" onClick={() => navigate('/approvals')}>Review approvals <span aria-hidden="true">→</span></button>}
+            </div>
           </div>
-        </div>
+          <div className="welcome-art" aria-hidden="true"><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/><div className="art-sun">☀</div><div className="art-leaf leaf-one">✦</div><div className="art-leaf leaf-two">✦</div><div className="art-caption">MAKE ROOM<br/>TO RECHARGE</div></div>
+        </section>
 
         {user?.role !== 'principal' && (
-          <div style={{ marginTop: '2rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem' }}>
-            <div className="card glass-panel" style={{ borderTop: '4px solid var(--color-danger)' }}>
-              <h3 style={{ marginBottom: '0.5rem', fontSize: '1.1rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Leave Taken</h3>
-              <div style={{ display: 'flex', alignItems: 'baseline' }}>
-                <span style={{ fontSize: '2.5rem', fontWeight: '700', color: 'var(--color-danger)' }}>{personalTaken}</span>
-                <span style={{ color: 'var(--color-text-muted)', marginLeft: '0.5rem', fontSize: '1rem', fontWeight: 500 }}>/ 20 Days</span>
-              </div>
-            </div>
-            <div className="card glass-panel" style={{ borderTop: '4px solid var(--color-success)' }}>
-              <h3 style={{ marginBottom: '0.5rem', fontSize: '1.1rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Leave Available</h3>
-              <div style={{ display: 'flex', alignItems: 'baseline' }}>
-                <span style={{ fontSize: '2.5rem', fontWeight: '700', color: 'var(--color-success)' }}>{personalRemaining}</span>
-                <span style={{ color: 'var(--color-text-muted)', marginLeft: '0.5rem', fontSize: '1rem', fontWeight: 500 }}>Days</span>
-              </div>
-            </div>
-            <div className="card glass-panel" style={{ borderTop: '4px solid var(--color-warning)' }}>
-              <h3 style={{ marginBottom: '0.5rem', fontSize: '1.1rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Pending Approvals</h3>
-              <div style={{ display: 'flex', alignItems: 'baseline' }}>
-                <span style={{ fontSize: '2.5rem', fontWeight: '700', color: 'var(--color-warning)' }}>{userPendingCount}</span>
-                <span style={{ color: 'var(--color-text-muted)', marginLeft: '0.5rem', fontSize: '1rem', fontWeight: 500 }}>Request(s)</span>
-              </div>
-            </div>
+          <div className="stats-grid">
+            <div className="stat-card stat-coral"><div className="stat-heading"><span className="stat-icon">◷</span><span>Leave taken</span></div><div className="stat-value">{personalTaken}<small> / 20 days</small></div><div className="stat-note">Approved this year</div><div className="stat-track"><span style={{ width: `${Math.min(100, personalTaken / 20 * 100)}%` }}/></div></div>
+            <div className="stat-card stat-mint"><div className="stat-heading"><span className="stat-icon">✳</span><span>Available balance</span></div><div className="stat-value">{personalRemaining}<small> days</small></div><div className="stat-note">Ready when you need it</div><div className="stat-track"><span style={{ width: `${Math.min(100, personalRemaining / 20 * 100)}%` }}/></div></div>
+            <div className="stat-card stat-amber"><div className="stat-heading"><span className="stat-icon">◷</span><span>Pending requests</span></div><div className="stat-value">{userPendingCount}<small> requests</small></div><div className="stat-note">Awaiting a decision</div><button className="stat-link" onClick={() => navigate('/view-leave')}>Check status <span aria-hidden="true">→</span></button></div>
           </div>
         )}
 
@@ -274,6 +253,7 @@ function App() {
     <MainLayout
       user={user}
       navigate={navigate}
+      currentPath={currentPath}
       notificationCount={user?.role === 'student' ? 0 : visiblePendingRequests.length}
       onNotificationClick={() => {
         if (user?.role !== 'student') navigate('/approvals');

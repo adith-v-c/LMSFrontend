@@ -3,12 +3,12 @@ import Sidebar from './Sidebar';
 import Header from './Header';
 import styles from './MainLayout.module.css';
 
-const MainLayout = ({ children, user, navigate, notificationCount, onNotificationClick }) => {
+const MainLayout = ({ children, user, navigate, currentPath, notificationCount, onNotificationClick }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   return (
     <div className={styles.layoutContainer}>
-      <Sidebar user={user} navigate={navigate} isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
+      <Sidebar user={user} navigate={navigate} currentPath={currentPath} isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
       <div className={styles.mainWrapper}>
         <Header user={user} notificationCount={notificationCount} onNotificationClick={onNotificationClick} onMenuClick={() => setIsSidebarOpen(true)} />
         <main className={styles.contentArea}>

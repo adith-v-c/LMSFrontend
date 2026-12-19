@@ -1,161 +1,18 @@
-.loginContainer {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, var(--color-primary-50), var(--color-primary-100));
-  padding: var(--spacing-4);
-}
-
-.brandBadge {
-  width: 48px;
-  height: 48px;
-  background: linear-gradient(135deg, var(--color-primary-500), var(--color-primary-700));
-  color: white;
-  border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 1.2rem;
-  margin: 0 auto var(--spacing-6);
-  box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3);
-}
-
-.selectionCard {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  padding: var(--spacing-8);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-glass);
-  text-align: center;
-  max-width: 600px;
-  width: 100%;
-}
-
-.title {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: var(--color-text-main);
-  margin-bottom: var(--spacing-2);
-}
-
-.subtitle {
-  color: var(--color-text-muted);
-  margin-bottom: var(--spacing-8);
-}
-
-.roleGrid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--spacing-4);
-}
-
-.roleButton {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-8) var(--spacing-4);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  transition: all var(--transition-normal);
-}
-
-.roleButton:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
-  border-color: var(--color-primary-500);
-  background: var(--color-primary-50);
-}
-
-.roleIcon {
-  font-size: 2.5rem;
-  margin-bottom: var(--spacing-3);
-  transition: transform var(--transition-normal);
-}
-
-.roleButton:hover .roleIcon {
-  transform: scale(1.1);
-}
-
-.roleTitle {
-  font-weight: 600;
-  color: var(--color-text-main);
-  font-size: 1.1rem;
-}
-
-/* Form Styles */
-.loginFormCard {
-  background: var(--color-surface);
-  padding: var(--spacing-8);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
-  width: 100%;
-  max-width: 450px;
-  border: 1px solid var(--color-border);
-}
-
-.animateIn {
-  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes slideUp {
-  0% { opacity: 0; transform: translateY(20px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
-.backButton {
-  background: transparent;
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-  font-weight: 500;
-  margin-bottom: var(--spacing-6);
-  transition: color var(--transition-fast);
-}
-
-.backButton:hover {
-  color: var(--color-primary-600);
-}
-
-.formHeader {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-3);
-  margin-bottom: var(--spacing-6);
-}
-
-.formIcon {
-  font-size: 1.75rem;
-}
-
-.formTitle {
-  font-size: 1.5rem;
-  color: var(--color-text-main);
-}
-
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-4);
-}
-
-.inputGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-2);
-}
-
-.inputLabel {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-text-main);
-}
-
-.submitBtn {
-  margin-top: var(--spacing-4);
-  padding: 0.75rem;
-  font-size: 1rem;
-}
+.loginContainer { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 28px; background: radial-gradient(circle at 15% 16%, rgba(109,144,255,.24), transparent 27%), radial-gradient(circle at 88% 80%, rgba(248,177,125,.24), transparent 25%), #f0f4fb; }
+.brandBadge { width: 52px; height: 52px; display: grid; place-items: center; background: linear-gradient(145deg,#7196ff,#405fe6); color: #fff; border-radius: 16px; font-weight: 800; font-size: 1rem; margin: 0 auto 20px; box-shadow: 0 10px 23px rgba(66,96,223,.28); }
+.selectionCard { background: rgba(255,255,255,.9); backdrop-filter: blur(15px); padding: clamp(24px,5vw,42px); border-radius: 24px; box-shadow: 0 22px 60px rgba(36,57,103,.12); text-align: center; max-width: 620px; width: 100%; border: 1px solid rgba(255,255,255,.8); }
+.title { font: 800 1.75rem 'Manrope',sans-serif; letter-spacing: -.05em; color: #1c2b48; margin-bottom: 6px; }
+.subtitle { color: #7b879c; margin-bottom: 28px; }
+.roleGrid { display: grid; grid-template-columns: repeat(2,1fr); gap: 13px; }
+.roleButton { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 128px; padding: 18px; background: #f7f9fe; border: 1px solid #e8edf5; border-radius: 16px; transition: all .2s ease; }
+.roleButton:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(44,66,119,.1); border-color: #9eafff; background: #f0f3ff; }
+.roleIcon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 15px; background: #e8edff; font-size: 1.7rem; margin-bottom: 10px; }
+.roleButton:nth-child(2) .roleIcon { background: #fff0dd; }.roleButton:nth-child(3) .roleIcon { background: #ddf6ed; }.roleButton:nth-child(4) .roleIcon { background: #fce4eb; }
+.roleTitle { font-weight: 700; color: #34435e; font-size: .95rem; }
+.loginFormCard { background: #fff; padding: clamp(24px,5vw,38px); border-radius: 22px; box-shadow: 0 22px 60px rgba(36,57,103,.14); width: 100%; max-width: 460px; border: 1px solid #e8edf5; }
+.animateIn { animation: slideUp .35s ease both; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.backButton { background: transparent; color: #718099; font-size: .86rem; font-weight: 700; margin-bottom: 24px; }.backButton:hover { color: #3652dd; }
+.formHeader { display: flex; align-items: center; gap: 12px; margin-bottom: 23px; }.formIcon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 15px; background: #eef2ff; font-size: 1.65rem; }.formTitle { font: 800 1.45rem 'Manrope',sans-serif; letter-spacing: -.04em; color: #1c2b48; }
+.form { display: flex; flex-direction: column; gap: 15px; }.inputGroup { display: flex; flex-direction: column; gap: 7px; }.inputLabel { font-size: .83rem; font-weight: 700; color: #34435e; }.submitBtn { margin-top: 8px; padding: .85rem; }
+@media(max-width:480px) { .loginContainer { padding: 14px; }.selectionCard { padding: 24px 17px; }.roleGrid { gap: 9px; }.roleButton { min-height: 115px; } }

@@ -1,7 +1,7 @@
 import React from 'react';
 import styles from './Sidebar.module.css';
 
-const Sidebar = ({ user, navigate, isOpen, setIsOpen }) => {
+const Sidebar = ({ user, navigate, isOpen, setIsOpen, currentPath }) => {
   const menuItems = [
     { id: 1, label: 'Dashboard', icon: '📊', link: '/' },
     { id: 2, label: 'Apply Leave', icon: '📝', link: '/apply', hideFor: ['principal'] },
@@ -39,7 +39,7 @@ const Sidebar = ({ user, navigate, isOpen, setIsOpen }) => {
             <li key={item.id} className={styles.navItem}>
               <a 
                 href={item.link} 
-                className={styles.navLink}
+                className={`${styles.navLink} ${currentPath === item.link ? styles.active : ''}`}
                 onClick={(e) => handleNavigation(e, item.link)}
               >
                 <span className={styles.icon}>{item.icon}</span>

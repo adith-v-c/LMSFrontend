@@ -1,12 +1,8 @@
-.layoutContainer {
-  display: flex;
-  min-height: 100vh;
-  width: 100%;
-}
+.layoutContainer { display: flex; min-height: 100vh; width: 100%; }
 
 .mainWrapper {
   flex: 1;
-  margin-left: 280px; /* To match Sidebar width */
+  margin-left: 264px;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -14,7 +10,7 @@
 
 .contentArea {
   flex: 1;
-  padding: var(--spacing-8);
+  padding: 34px 38px;
   overflow-y: auto;
 }
 
@@ -23,13 +19,11 @@
     margin-left: 0;
   }
   
-  .contentArea {
-    padding: var(--spacing-4);
-  }
+  .contentArea { padding: 22px 16px; }
 }
 
 .pageContent {
-  max-width: 1200px;
+  max-width: 1320px;
   margin: 0 auto;
   width: 100%;
   animation: fadeIn var(--transition-normal);
