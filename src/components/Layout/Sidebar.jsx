@@ -1,5 +1,6 @@
 import React from 'react';
 import styles from './Sidebar.module.css';
+import BrandMark from '../BrandMark';
 
 const Sidebar = ({ user, navigate, isOpen, setIsOpen, currentPath }) => {
   const menuItems = [
@@ -27,7 +28,7 @@ const Sidebar = ({ user, navigate, isOpen, setIsOpen, currentPath }) => {
   return (
     <aside className={`${styles.sidebar} ${isOpen ? styles.open : ''}`}>
       <div className={styles.logoContainer}>
-        <div className={styles.logoIcon}>LMS</div>
+        <BrandMark className={styles.logoIcon} />
         <h2 className={styles.brandTitle}>LeaveFlow</h2>
         <button className={styles.mobileCloseBtn} onClick={() => setIsOpen(false)}>✕</button>
       </div>

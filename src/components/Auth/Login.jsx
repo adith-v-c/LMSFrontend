@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import styles from './Login.module.css';
+import BrandMark from '../BrandMark';
 
 const roles = [
   { id: 'principal', title: 'Principal', icon: '🏛️' },
@@ -109,7 +110,7 @@ const Login = ({ onLogin, onChangePassword }) => {
     return (
       <div className={styles.loginContainer}>
         <div className={styles.selectionCard}>
-          <div className={styles.brandBadge}>LMS</div>
+          <BrandMark className={styles.brandBadge} />
           <h1 className={styles.title}>Welcome to LeaveFlow</h1>
           <p className={styles.subtitle}>Select your portal to continue</p>
           
